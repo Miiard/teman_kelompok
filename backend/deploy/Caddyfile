@@ -1,0 +1,16 @@
+# {$DOMAIN} diambil dari .env (mis. api.kampusmu.ac.id). Caddy mengurus sertifikat HTTPS sendiri.
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	# hanya /api yang diteruskan; selain itu 404
+	handle /api/* {
+		reverse_proxy api:80
+	}
+	handle {
+		respond "Teman Kelompok API" 200
+	}
+}

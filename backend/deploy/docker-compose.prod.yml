@@ -1,0 +1,56 @@
+# Produksi: HTTPS otomatis (Caddy + Let's Encrypt), MySQL dan API tidak dibuka ke internet,
+# tanpa phpMyAdmin. Panduan lengkap: deploy/DEPLOY.md
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?isi DOMAIN di .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      DB_HOST: mysql
+      DB_NAME: temankelompok
+      DB_USER: app
+      DB_PASS: ${DB_PASS:?isi DB_PASS di .env}
+      TRUST_PROXY: "1" # alamat asli pengguna dibaca dari Caddy (untuk pembatas login)
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: temankelompok
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${DB_PASS}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:?isi DB_ROOT_PASS di .env}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ../db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  dbdata:
+  caddy_data:
+  caddy_config:

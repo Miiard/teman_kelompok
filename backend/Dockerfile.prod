@@ -1,0 +1,8 @@
+# Image produksi: kode API disalin ke dalam image (tanpa volume), tanpa info versi server.
+FROM php:8.3-apache
+RUN docker-php-ext-install pdo pdo_mysql && a2enmod rewrite headers remoteip \
+    && printf 'ServerTokens Prod\nServerSignature Off\n' > /etc/apache2/conf-available/hardening.conf \
+    && a2enconf hardening \
+    && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+ENV TZ=Asia/Jakarta
+COPY api /var/www/html/api
