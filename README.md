@@ -140,3 +140,5 @@ Script menambah izin internet & notifikasi, receiver notifikasi terjadwal, core 
 | Tes otomatis | `python3 backend/tests/run_tests.py` (butuh PHP CLI, tanpa Docker; 45 pemeriksaan API) dan `flutter test` (pembagian kelompok, perencana pengingat). |
 
 Database dari versi sebelumnya dimigrasi otomatis (tabel `sessions`, `login_attempts`, kolom `recovery_hash`); token lama tetap berlaku sampai habis masa berlakunya.
+
+End
