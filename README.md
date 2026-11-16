@@ -1,6 +1,66 @@
-# Teman Kelompok (Flutter + PHP/MySQL)
+# Teman Kelompok
 
-Aplikasi pembagian kelompok kuliah sesuai mockup 19 halaman: alur Dosen (gacha roda, buat kelompok + PIN, tugas & deadline, terima tugas) dan alur Mahasiswa (histori, matkul, tugas, join PIN, kelompok + grup WhatsApp, notifikasi, pengaturan). Ada splash animasi, mode terang/gelap, dan backend sendiri.
+Aplikasi Flutter + backend PHP/MySQL untuk membagi kelompok kuliah lewat gacha roda, acak otomatis, atau sesi join ber-PIN, lengkap dengan tugas, deadline, dan pengingat.
+
+**Tugas kelompok** **Universitas Muhammadiyah Bandung**
+
+## Anggota Kelompok
+
+| No | Nama | NIM |
+|---|---|---|
+| 1 | Nazhmi Putra Ardiyan | 240102095 |
+| 2 | Putra Muhammad Syafiq Rasyid | 240102098 |
+| 3 | Muhammad Ghifar Rahman | 240102078 |
+| 4 | Taufiqurrahman I P | 240102127 |
+| 5 | Farhan Hidayah | 240102029 |
+
+## Tentang Aplikasi
+
+Pembagian kelompok manual sering dianggap tidak adil dan memakan waktu kelas. Teman Kelompok mengacak pembagian di depan kelas, mencatat hasilnya, lalu mengikat tugas dan deadline ke kelompok tersebut.
+
+**Alur Dosen:** tambah mata kuliah (kode unik per mata kuliah), lihat mahasiswa yang terdaftar, gacha roda / spin otomatis / sesi join PIN 6 digit, atur tugas dan deadline, terima tugas per kelompok, riwayat pembagian.
+
+**Alur Mahasiswa:** masuk kelas lewat kode mata kuliah, lihat kelompok dan anggota, tugas dengan sisa waktu, join kelompok lewat PIN, tautan grup WhatsApp, notifikasi, pengingat deadline.
+
+**Teknologi:** Flutter 3 / Dart 3, PHP 8.3 (REST JSON), MySQL 8, Docker Compose, Caddy (HTTPS produksi), flutter_local_notifications.
+
+## Struktur Proyek
+
+| Folder | Isi |
+|---|---|
+| `lib/` | Kode aplikasi Flutter (layar, state, layanan API, tema, widget) |
+| `test/` | Tes unit Flutter |
+| `backend/api/` | API PHP (satu file `index.php`) |
+| `backend/db/` | Skema database MySQL |
+| `backend/deploy/` | Paket produksi HTTPS (Caddy, Docker, cadangan) |
+| `backend/tests/` | Tes API otomatis (PHP + SQLite) |
+| `tools/` | `setup_android.py`: menyiapkan izin dan notifikasi Android/iOS |
+| `assets/` | Gambar dan logo |
+
+## Mulai Cepat
+
+```bash
+# 1. Backend
+cd backend
+docker compose up -d --build        # API: http://localhost:8090/api/health
+
+# 2. Aplikasi (dari folder proyek)
+flutter create --platforms=android,ios .   # hanya jika folder android/ belum ada
+flutter pub get
+python3 tools/setup_android.py             # izin, notifikasi, desugaring
+flutter run
+```
+
+Alamat server bisa diubah di layar masuk (ikon server): `10.0.2.2:8090` untuk emulator, `IP-LAPTOP:8090` untuk HP asli (satu WiFi). Rincian lengkap ada di bagian berikut.
+
+## Pengujian
+
+```bash
+python3 backend/tests/run_tests.py   # 45 pemeriksaan API (butuh PHP CLI)
+flutter test                         # tes unit Flutter
+```
+
+Catatan jujur: tes API sudah dijalankan dan lulus; kode Flutter baru diperiksa statis, jadi jalankan `flutter analyze` dan `flutter test` di komputermu.
 
 ## PENTING: pakai proyek ini sebagai proyek BARU
 Kalau kamu menempelkan isi zip ini ke proyek lamamu, file lama (`lib/pages/`, `theme_controller.dart`, `auth_service.dart`, `foto_profil.dart`, `kontak.dart`, `data.dart`, `constants.dart`, `widgets/app_logo.dart`, `widgets/user_avatar.dart`, `test/widget_test.dart`) ikut terbawa dan menimbulkan puluhan error merah. Cara bersih:
@@ -48,7 +108,7 @@ Foto diperkecil di aplikasi (maks. 640 px) lalu disimpan di database (kolom `use
 dan hanya bisa dilihat pemiliknya serta orang yang satu mata kuliah dengannya.
 
 
-## Beranda langit, Riwayat, dan tugas per pembagian (v9)
+## Beranda langit, Riwayat, dan tugas per pembagian
 
 - **Beranda** dosen dan mahasiswa: langit hidup yang berubah mengikuti jam perangkat
   (pagi: burung, siang: pesawat, sore: layang-layang, malam: bintang jatuh), sapaan, jam digital
@@ -61,7 +121,7 @@ dan hanya bisa dilihat pemiliknya serta orang yang satu mata kuliah dengannya.
 - "Spin manual" diganti nama menjadi **Spin Otomatis**.
 
 
-## Yang baru di v12
+## Fitur keamanan dan pengingat
 
 **Perlu setelah `flutter pub get`**: paket baru `flutter_local_notifications` dan `timezone`. Setelah `flutter create --platforms=android,ios .`, jalankan sekali:
 ```bash
@@ -79,4 +139,4 @@ Script menambah izin internet & notifikasi, receiver notifikasi terjadwal, core 
 | Deploy HTTPS | `backend/deploy/` (Caddy + Let's Encrypt, MySQL tertutup, cadangan DB). Panduan: `backend/deploy/DEPLOY.md`. |
 | Tes otomatis | `python3 backend/tests/run_tests.py` (butuh PHP CLI, tanpa Docker; 45 pemeriksaan API) dan `flutter test` (pembagian kelompok, perencana pengingat). |
 
-Database v11 dimigrasi otomatis (tabel `sessions`, `login_attempts`, kolom `recovery_hash`); token lama tetap berlaku sampai habis masa berlakunya.
+Database dari versi sebelumnya dimigrasi otomatis (tabel `sessions`, `login_attempts`, kolom `recovery_hash`); token lama tetap berlaku sampai habis masa berlakunya.
