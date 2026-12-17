@@ -1,0 +1,7 @@
+services:
+  landing-page:
+    build: .
+    container_name: teman-kelompok-web
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
